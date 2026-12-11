@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="css/style.css" />
+    <title>Калькулятор категории сотрудника</title>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Калькулятор категории сотрудника</h1>
+      <p class="sub">
+        Расчёт месячного результата, квартальной категории и доплаты к зарплате.
+      </p>
+      <div class="tabs">
+        <button class="active" id="monthTab" onclick="showTab('month')">
+          Текущий месяц
+        </button>
+        <button id="quarterTab" onclick="showTab('quarter')">Квартал</button>
+      </div>
+      <section id="monthPanel" class="panel">
+        <h2>Показатели месяца</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="turnPlan">План оборота, ₽</label
+            ><input id="turnPlan" type="number" min="0" value="10000000" />
+          </div>
+          <div class="field">
+            <label for="turnFact">Фактический оборот, ₽</label
+            ><input id="turnFact" type="number" min="0" value="10000000" />
+          </div>
+          <div class="field">
+            <label for="accPlan">План аксессуаров, ₽</label
+            ><input id="accPlan" type="number" min="0" value="1000000" />
+          </div>
+          <div class="field">
+            <label for="accFact">Факт аксессуаров, ₽</label
+            ><input id="accFact" type="number" min="0" value="1000000" />
+          </div>
+          <div class="field">
+            <label for="servPlan">План сервисов, ₽</label
+            ><input id="servPlan" type="number" min="0" value="500000" />
+          </div>
+          <div class="field">
+            <label for="servFact">Факт сервисов, ₽</label
+            ><input id="servFact" type="number" min="0" value="500000" />
+          </div>
+          <div class="field">
+            <label for="hours">Отработано часов</label
+            ><input id="hours" type="number" min="0" value="160" />
+          </div>
+          <div class="field">
+            <label for="mystery">Тайный покупатель</label
+            ><select id="mystery">
+              <option value="none">Не проходил</option>
+              <option value="one">Один результат</option>
+              <option value="two">Два результата (среднее)</option>
+            </select>
+          </div>
+          <div class="field" id="m1Wrap">
+            <label for="m1">Результат тайного покупателя, %</label
+            ><input id="m1" type="number" min="0" max="100" value="90" />
+          </div>
+          <div class="field hidden" id="m2Wrap">
+            <label for="m2">Второй результат, %</label
+            ><input id="m2" type="number" min="0" max="100" value="90" />
+          </div>
+          <div class="field">
+            <label for="nps">Есть хотя бы один негативный NPS?</label
+            ><select id="nps">
+              <option value="no">Нет</option>
+              <option value="yes">Да</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top: 18px">
+          <button class="primary" onclick="calculateMonth()">
+            Рассчитать месяц</button
+          ><span class="muted">Порог зачёта месяца — 88 часов.</span>
+        </div>
+        <div id="monthResult" style="margin-top: 20px"></div>
+      </section>
+      <section id="quarterPanel" class="panel hidden">
+        <h2>Результаты за три месяца</h2>
+        <p class="muted">
+          Введите итоговые месячные баллы. Месяцы с менее чем 88 отработанными
+          часами не учитываются.
+        </p>
+        <div class="months">
+          <div class="card">
+            <h2>Месяц 1</h2>
+            <div class="field">
+              <label>Итоговые баллы</label
+              ><input id="q1score" type="number" step="0.01" value="100" />
+            </div>
+            <div class="field" style="margin-top: 10px">
+              <label>Отработано часов</label
+              ><input id="q1hours" type="number" value="160" />
+            </div>
+          </div>
+          <div class="card">
+            <h2>Месяц 2</h2>
+            <div class="field">
+              <label>Итоговые баллы</label
+              ><input id="q2score" type="number" step="0.01" value="100" />
+            </div>
+            <div class="field" style="margin-top: 10px">
+              <label>Отработано часов</label
+              ><input id="q2hours" type="number" value="160" />
+            </div>
+          </div>
+          <div class="card">
+            <h2>Месяц 3</h2>
+            <div class="field">
+              <label>Итоговые баллы</label
+              ><input id="q3score" type="number" step="0.01" value="100" />
+            </div>
+            <div class="field" style="margin-top: 10px">
+              <label>Отработано часов</label
+              ><input id="q3hours" type="number" value="160" />
+            </div>
+          </div>
+        </div>
+        <button class="primary" onclick="calculateQuarter()">
+          Рассчитать категорию за квартал
+        </button>
+        <div id="quarterResult" style="margin-top: 20px"></div>
+        <div class="note">
+          Если все три месяца не зачтены, категория не определяется. Среднее
+          считается только по зачтённым месяцам.
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Правила расчёта</h2>
+        <table>
+          <tr>
+            <th>Показатель</th>
+            <th>Вес</th>
+          </tr>
+          <tr>
+            <td>Оборот</td>
+            <td>70 баллов × % выполнения плана</td>
+          </tr>
+          <tr>
+            <td>Аксессуары</td>
+            <td>15 баллов × % выполнения плана</td>
+          </tr>
+          <tr>
+            <td>Сервисы</td>
+            <td>15 баллов × % выполнения плана</td>
+          </tr>
+          <tr>
+            <td>Сумма до корректировок</td>
+            <td>Максимум 120 баллов</td>
+          </tr>
+          <tr>
+            <td>Тайный покупатель</td>
+            <td>Ниже 85%: −5; 85% и выше: +5; не проходил: 0</td>
+          </tr>
+          <tr>
+            <td>Негативный NPS</td>
+            <td>−5 баллов при наличии хотя бы одного</td>
+          </tr>
+        </table>
+      </section>
+    </main>
+    <script src="js/script.js"></script>
+  </body>
+</html>
